@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MINANG-SYNC | Executive Command Center</title>
+    <style>
+        /* Modern Clean Theme + Marawa Accents */
+        :root {
+            --merah: #D32F2F; --hitam: #212121; --kuning: #FBC02D;
+            --putih: #ffffff; --bg-main: #F4F7F6; --text-dark: #333; --text-muted: #757575;
+            --border-color: #E0E0E0; --hijau: #388E3C;
+        }
+        body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--bg-main); margin: 0; color: var(--text-dark); }
+        
+        /* Pita & Header Clean */
+        .pita { height: 4px; display: flex; width: 100%; }
+        .pita div { flex: 1; }
+        header { background: var(--putih); padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); }
+        .header-title { font-size: 22px; font-weight: 800; color: var(--hitam); letter-spacing: 0.5px; margin: 0; }
+        .badge-mode { background: var(--bg-main); color: var(--text-dark); padding: 6px 15px; border-radius: 6px; font-weight: bold; font-size: 13px; border: 1px solid var(--border-color); }
+
+        /* Navigation */
+        .nav-container { background: var(--hitam); display: flex; padding: 0 20px; position: sticky; top: 0; z-index: 100; }
+        .nav-btn { background: none; border: none; color: #BDBDBD; padding: 16px 24px; cursor: pointer; font-size: 14px; font-weight: bold; transition: 0.3s; }
+        .nav-btn:hover { color: var(--putih); }
+        .nav-btn.active { color: var(--kuning); border-bottom: 3px solid var(--kuning); }
+
+        /* General Layout */
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .card { background: var(--putih); padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); margin-bottom: 20px; border: 1px solid var(--border-color); }
+        .card h3 { margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); }
+
+        /* Student View Enhancements */
+        .grid-siswa { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+        .violation-list { list-style: none; padding: 0; margin: 0; }
+        .violation-item { padding: 12px; border-left: 4px solid var(--merah); background: #FFEBEE; margin-bottom: 10px; border-radius: 0 6px 6px 0; font-size: 14px; display: flex; align-items: flex-start; gap: 10px; }
+        .badge-minus { background: var(--merah); color: white; padding: 3px 6px; border-radius: 4px; font-weight: bold; font-size: 12px; white-space: nowrap; }
+        
+        /* Progress Bars */
+        .progress-wrapper { margin: 15px 0; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+        .progress-bg { background: #EEEEEE; border-radius: 4px; height: 12px; overflow: hidden; }
+        .progress-bar { height: 100%; transition: 1s; }
+
+        /* KPI & Tables (Gov) */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .kpi-card { padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--putih); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: #FAFAFA; color: var(--text-muted); text-transform: uppercase; font-size: 12px; }
+        
+        /* Community/GenRe Command Center (Complex View) */
+        .grid-genre { display: grid; grid-template-columns: 1fr 2fr; gap: 20px; }
+        .ticket-list { max-height: 500px; overflow-y: auto; }
+        .ticket-item { padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; border-left: 4px solid transparent; }
+        .ticket-item:hover { background: #FAFAFA; }
+        .ticket-item.active { background: #FFFDE7; border-left-color: var(--kuning); border-color: var(--kuning); }
+        .ticket-item.critical { border-left-color: var(--merah); }
+        .ticket-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+        .sla-timer { font-weight: bold; color: var(--merah); display: flex; align-items: center; gap: 4px; }
+
+        /* Forms & Buttons */
+        .btn-main { background: var(--hitam); color: var(--putih); border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; font-size: 14px; }
+        .btn-main:hover { background: var(--kuning); color: var(--hitam); }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; color: var(--text-muted); }
+        .form-control { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 6px; box-sizing: border-box; font-family: inherit; font-size: 14px; }
+        
+        /* Modal (Popup Kuis) */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+        .modal-box { background: white; padding: 30px; border-radius: 12px; max-width: 500px; width: 90%; text-align: center; border-top: 5px solid var(--kuning); }
+        .modal-box button { margin: 8px; width: 85%; }
+
+    </style>
+</head>
+<body>
+
+    <div class="pita">
+        <div style="background: var(--kuning);"></div><div style="background: var(--merah);"></div><div style="background: var(--hitam);"></div>
+    </div>
+
+    <header>
+        <h1 class="header-title">MINANG-SYNC</h1>
+        <div class="badge-mode" id="mode-indicator">Mode: Siswa</div>
+    </header>
+
+    <div class="nav-container">
+        <button class="nav-btn active" onclick="switchTab('siswa', 'Mode: Siswa (End-User)', this)">📱 Portal Siswa</button>
+        <button class="nav-btn" onclick="switchTab('gov', 'Mode: Pemantauan (Pemerintah/BKKBN)', this)">📊 Dasbor Pemerintah</button>
+        <button class="nav-btn" onclick="switchTab('genre', 'Mode: Command Center (Duta GenRe)', this)">🚨 Command Center O2O</button>
+    </div>
+
+    <div class="container">
+        
+        <div id="siswa" class="tab-content active">
+            <div class="grid-siswa">
+                
+                <div>
+                    <div class="card">
+                        <h3>Statistik Karakter Siswa</h3>
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                            <div style="width: 60px; height: 60px; background: #E0E0E0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px;">👤</div>
+                            <div>
+                                <div style="font-size: 18px; font-weight: bold;">Lexi Aulia</div>
+                                <div style="color: var(--text-muted); font-size: 13px;">NIS: 231011526 | Status: Peringatan Level 1</div>
+                            </div>
+                        </div>
+                        
+                        <div class="progress-wrapper">
+                            <div class="progress-label"><span>Knowledge Score (Teori)</span><span>88/100</span></div>
+                            <div class="progress-bg"><div class="progress-bar" style="width: 88%; background: var(--hijau);"></div></div>
+                        </div>
+                        <div class="progress-wrapper">
+                            <div class="progress-label"><span>Action Score (Aksi Lapangan)</span><span style="color:var(--merah);">35/100</span></div>
+                            <div class="progress-bg"><div class="progress-bar" style="width: 35%; background: var(--merah);"></div></div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="border-top: 4px solid var(--merah);">
+                        <h3>⚠️ Log Pelanggaran & Catatan AI</h3>
+                        <ul class="violation-list">
+                            <li class="violation-item">
+                                <div class="badge-minus">-15 Poin</div>
+                                <div>
+                                    <strong>Apatis Misi O2O</strong><br>
+                                    <span style="font-size: 12px; color: var(--text-muted);">Mengabaikan Misi Kunjungan Nagari selama 2x24 Jam.</span>
+                                </div>
+                            </li>
+                            <li class="violation-item" style="background: #FFFDE7; border-color: var(--kuning);">
+                                <div class="badge-minus" style="background: var(--kuning); color: var(--hitam);">Level 1</div>
+                                <div>
+                                    <strong>Sistem Eskalasi Aktif</strong><br>
+                                    <span style="font-size: 12px; color: var(--text-muted);">Selesaikan misi di panel kanan untuk menghindari SMS ke Orang Tua.</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="card" style="border-left: 4px solid var(--hitam);">
+                        <h3 style="display: flex; justify-content: space-between;">📚 Modul Micro-Learning <span style="font-size: 11px; background: #E3F2FD; color: #1565C0; padding: 2px 6px; border-radius: 4px;">Validasi LKAAM</span></h3>
+                        <div style="background: #FAFAFA; padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <strong style="color: var(--merah);">Studi Kasus: Sumbang Kurenah</strong><br>
+                                <span style="font-size: 13px; color: var(--text-muted);">Simulasi etika pergaulan harian.</span>
+                            </div>
+                            <button class="btn-main" onclick="openModal()">Mulai Kuis</button>
+                        </div>
+                    </div>
+
+                    <div class="card" style="border-left: 4px solid var(--kuning);">
+                        <h3>🎯 Misi Aksi Lapangan (O2O)</h3>
+                        <table style="margin-top: 0;">
+                            <tr>
+                                <td style="padding-left: 0;"><strong>Penyuluhan PIK-R di Sekolah</strong><br><small style="color:var(--text-muted);">Batas waktu: Hari ini, 14:00 WIB</small></td>
+                                <td style="text-align: right; padding-right: 0;"><button class="btn-main" style="background: var(--hijau);">Scan Kehadiran</button></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="gov" class="tab-content">
+            <div class="card">
+                <h3>📊 Dasbor Eksekutif - KPI Sumatera Barat</h3>
+                
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div style="font-size: 12px; color: var(--text-muted);">Target Remaja Terpantau</div>
+                        <div style="font-size: 28px; font-weight: bold; color: var(--hitam);">5,240</div>
+                    </div>
+                    <div class="kpi-card" style="border-bottom: 4px solid var(--hijau);">
+                        <div style="font-size: 12px; color: var(--text-muted);">Rata-rata Indeks Karakter</div>
+                        <div style="font-size: 28px; font-weight: bold; color: var(--hijau);">76.5%</div>
+                    </div>
+                    <div class="kpi-card" style="background: #FFEBEE; border-color: #FFCDD2; border-bottom: 4px solid var(--merah);">
+                        <div style="font-size: 12px; color: var(--merah);">Alarm Intervensi Aktif</div>
+                        <div style="font-size: 28px; font-weight: bold; color: var(--merah);">18 Kasus</div>
+                    </div>
+                    <div class="kpi-card" style="background: #FAFAFA;">
+                        <div style="font-size: 12px; font-weight:bold; margin-bottom:5px;">System Health Check:</div>
+                        <div style="font-size: 13px; margin-bottom: 3px;">🤖 AI Engine: <span style="color:var(--hijau); font-weight:bold;">Online</span></div>
+                        <div style="font-size: 13px;">📱 API SMS: <span style="font-weight:bold;">8,400 Kuota</span></div>
+                    </div>
+                </div>
+
+                <h3>🗺️ Pemetaan Kerawanan Perilaku (Berdasarkan AI)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Wilayah (Kecamatan)</th>
+                            <th>Populasi Siswa</th>
+                            <th>Indeks Rata-rata</th>
+                            <th>Status & Rekomendasi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Padang Utara</td>
+                            <td>1,200</td>
+                            <td style="color:var(--hijau); font-weight:bold;">82%</td>
+                            <td>ZONA HIJAU - Pertahankan program.</td>
+                        </tr>
+                        <tr>
+                            <td>Lubuk Begalung</td>
+                            <td>950</td>
+                            <td style="color:var(--hijau); font-weight:bold;">78%</td>
+                            <td>ZONA HIJAU - Aman.</td>
+                        </tr>
+                        <tr style="background: #FFEBEE;">
+                            <td>Koto Tangah</td>
+                            <td>1,540</td>
+                            <td style="color:var(--merah); font-weight:bold;">45%</td>
+                            <td><strong style="color:var(--merah);">ZONA MERAH - Fokuskan eskalasi Duta GenRe.</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="genre" class="tab-content">
+            <div class="grid-genre">
+                
+                <div class="card" style="padding: 15px;">
+                    <h3 style="padding: 10px; margin: 0;">Tiket Intervensi (Padang)</h3>
+                    <div class="ticket-list">
+                        <div class="ticket-item critical active">
+                            <div class="ticket-meta">
+                                <span>#T-882 • SMAN 1 Padang</span>
+                                <span class="sla-timer">⏱️ 4 Jam Sisa</span>
+                            </div>
+                            <div style="font-weight: bold; font-size: 14px;">Anonim (ID: 2310)</div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">Risiko: Penurunan drastis Action Score.</div>
+                        </div>
+
+                        <div class="ticket-item">
+                            <div class="ticket-meta">
+                                <span>#T-885 • SMAN 3 Padang</span>
+                                <span style="color: #F57C00; font-weight: bold;">⏱️ 12 Jam Sisa</span>
+                            </div>
+                            <div style="font-weight: bold; font-size: 14px;">Anonim (ID: 4012)</div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 5px;">Risiko: Mengabaikan panggilan Level 2.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-top: 4px solid var(--merah);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 15px;">
+                        <div>
+                            <h2 style="margin: 0; font-size: 18px;">Resolusi Tiket #T-882</h2>
+                            <span style="font-size: 13px; color: var(--text-muted);">Sistem Otomasi: Level 3 (Kunjungan O2O)</span>
+                        </div>
+                        <div style="background: var(--merah); color: white; padding: 5px 10px; border-radius: 4px; font-weight: bold; font-size: 12px;">KRITIS</div>
+                    </div>
+
+                    <div style="background: #FAFAFA; padding: 15px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px;">
+                        <h4 style="margin-top: 0; margin-bottom: 10px; font-size: 13px; color: var(--text-muted);">FORENSIK DATA AI</h4>
+                        <table style="width: 100%; font-size: 13px; margin: 0;">
+                            <tr><td style="padding: 4px 0; color: var(--text-muted); width: 130px; border:none;">Indeks Saat Ini</td><td style="font-weight: bold; color: var(--merah); border:none;">45% (Anjlok 30%)</td></tr>
+                            <tr><td style="padding: 4px 0; color: var(--text-muted); border:none;">Pola Pelanggaran</td><td style="border:none;">Sering mengabaikan misi O2O harian.</td></tr>
+                            <tr><td style="padding: 4px 0; color: var(--text-muted); border:none;">Saran Pendekatan</td><td style="border:none;">Pendekatan persuasif sebaya, hindari menghakimi.</td></tr>
+                        </table>
+                    </div>
+
+                    <h4 style="margin-top: 0; margin-bottom: 15px; font-size: 13px; color: var(--text-muted);">FORM EKSEKUSI INTERVENSI</h4>
+                    <div class="form-group">
+                        <label>Catatan Hasil Konseling Lapangan</label>
+                        <textarea class="form-control" rows="3" placeholder="Masukkan laporan konseling tatap muka..."></textarea>
+                    </div>
+
+                    <button class="btn-main" style="background: var(--hijau); width: 100%;" onclick="resolveTicket()">Simpan & Sinkronisasi ke Dasbor BKKBN</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="quizModal">
+        <div class="modal-box">
+            <div style="background: var(--kuning); color: var(--hitam); padding: 5px 15px; border-radius: 20px; display: inline-block; font-weight: bold; margin-bottom: 15px; font-size: 12px;">Validasi LKAAM</div>
+            <h3 style="margin-top: 0; color:var(--hitam);">Sumbang Kurenah</h3>
+            <p style="font-size: 15px; color: #444; line-height: 1.5; margin-bottom:20px;">"Kamu diajak rapat pemuda di Balai Adat. Saat tokoh masyarakat sedang berbicara, HP mu berdering. Apa yang kamu lakukan?"</p>
+            
+            <button class="btn-main" style="background: #FAFAFA; color: var(--text-dark); border: 1px solid var(--border-color);" onclick="answerQuiz(false)">Angkat HP dan bicara pelan-pelan.</button>
+            <button class="btn-main" style="background: #FAFAFA; color: var(--text-dark); border: 1px solid var(--border-color);" onclick="answerQuiz(true)">Tolak panggilan, kirim pesan SMS.</button>
+            <br><br>
+            <button class="btn-main" style="background: transparent; color: var(--text-muted); padding:5px; box-shadow:none;" onclick="closeModal()">Tutup simulasi</button>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(tabId, modeText, btn) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            document.getElementById('mode-indicator').innerText = modeText;
+        }
+
+        // Modal Kuis Logic
+        function openModal() { document.getElementById('quizModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('quizModal').style.display = 'none'; }
+        
+        function answerQuiz(isCorrect) {
+            if(isCorrect) {
+                alert("✅ BENAR!\nMengutamakan penghormatan pada forum adalah wajib. (+10 Knowledge Score)");
+                closeModal();
+            } else {
+                alert("❌ SALAH!\nMelanggar Sumbang Kurenah. Mengangkat telepon saat tetua bicara dianggap meremehkan forum.");
+            }
+        }
+
+        // Tiket Logic
+        function resolveTicket() {
+            alert("✅ Laporan Sinkronisasi Berhasil!\n\nData telah masuk ke Dasbor Pemerintah. AI otomatis memulihkan skor Siswa ID 2310 secara bertahap.");
+            document.querySelector('.ticket-item.active').style.opacity = '0.4';
+            document.querySelector('.ticket-item.active .sla-timer').innerText = "✅ Selesai";
+            document.querySelector('.ticket-item.active .sla-timer').style.color = "var(--hijau)";
+        }
+    </script>
+</body>
+</html>
